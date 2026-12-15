@@ -3,6 +3,69 @@
   "scenario": "uplc-conformance",
   "scenarios": [
     {
+      "id": "builtin_semantics_serialisedata_delayed_builtin_v2",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/serialiseData",
+      "plutus_version": "V2",
+      "protocol_version": "7.0",
+      "evaluation": "(program 1.0.0 (delay (builtin serialiseData)))",
+      "budget": {
+        "cpu": 23100,
+        "mem": 200
+      }
+    },
+    {
+      "id": "builtin_semantics_verifyecdsasecp256k1signature_delayed_builtin_v2",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/verifyEcdsaSecp256k1Signature",
+      "plutus_version": "V2",
+      "protocol_version": "7.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_integertobytestring_delayed_builtin_v2",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/integerToByteString",
+      "plutus_version": "V2",
+      "protocol_version": "8.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_verifyecdsasecp256k1signature_delayed_builtin_v2",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/verifyEcdsaSecp256k1Signature",
+      "plutus_version": "V2",
+      "protocol_version": "8.0",
+      "evaluation": "(program 1.0.0 (delay (builtin verifyEcdsaSecp256k1Signature)))",
+      "budget": {
+        "cpu": 23100,
+        "mem": 200
+      }
+    },
+    {
+      "id": "builtin_semantics_andbytestring_delayed_builtin_v3",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/andByteString",
+      "plutus_version": "V3",
+      "protocol_version": "9.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_integertobytestring_delayed_builtin_v3",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/integerToByteString",
+      "plutus_version": "V3",
+      "protocol_version": "9.0",
+      "evaluation": "(program 1.0.0 (delay (builtin integerToByteString)))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
+    },
+    {
       "id": "builtin_semantics_consbytestring_wrapped_byte_v1",
       "title": "wrapped byte",
       "group": "builtin/semantics/consByteString",
@@ -136,6 +199,18 @@
       "protocol_version": "10.0",
       "evaluation": "parse/decode error",
       "budget": null
+    },
+    {
+      "id": "builtin_semantics_andbytestring_delayed_builtin_v3",
+      "title": "delayed builtin",
+      "group": "builtin/semantics/andByteString",
+      "plutus_version": "V3",
+      "protocol_version": "10.0",
+      "evaluation": "(program 1.0.0 (delay (builtin andByteString)))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
     },
     {
       "id": "builtin_semantics_appendstring_ascii_pv10_v3",
@@ -327,6 +402,30 @@
       "budget": {
         "cpu": 248291,
         "mem": 601
+      }
+    },
+    {
+      "id": "builtin_semantics_serialisedata_negative_constructor_v3",
+      "title": "negative constructor",
+      "group": "builtin/semantics/serialiseData",
+      "plutus_version": "V3",
+      "protocol_version": "10.0",
+      "evaluation": "(program 1.0.0 (con bytestring #d866822080))",
+      "budget": {
+        "cpu": 1943005,
+        "mem": 840
+      }
+    },
+    {
+      "id": "builtin_semantics_serialisedata_oversized_constructor_v3",
+      "title": "oversized constructor",
+      "group": "builtin/semantics/serialiseData",
+      "plutus_version": "V3",
+      "protocol_version": "10.0",
+      "evaluation": "(program 1.0.0 (con bytestring #d86682c24901000000000000000080))",
+      "budget": {
+        "cpu": 1943005,
+        "mem": 840
       }
     },
     {
@@ -1608,6 +1707,90 @@
       "budget": null
     },
     {
+      "id": "builtin_parser_bytestring_missing_length_v3",
+      "title": "missing length",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_bytestring_missing_terminator_v3",
+      "title": "missing terminator",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_bytestring_missing_value_v3",
+      "title": "missing value",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_bytestring_split_chunks_v3",
+      "title": "split chunks",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con bytestring #aabb))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
+    },
+    {
+      "id": "builtin_parser_bytestring_truncated_byte_v3",
+      "title": "truncated byte",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_applied_integer_v3",
+      "title": "applied integer",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_bare_array_v3",
+      "title": "bare array",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_bare_list_v3",
+      "title": "bare list",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_bare_pair_v3",
+      "title": "bare pair",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "builtin_parser_constant_type_data_v3",
       "title": "data",
       "group": "builtin/parser/constant-type",
@@ -1640,6 +1823,51 @@
     {
       "id": "builtin_parser_constant_type_integer_v3",
       "title": "integer",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_list_without_element_type_v3",
+      "title": "list without element type",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_missing_type_constructor_v3",
+      "title": "missing type constructor",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_missing_type_v3",
+      "title": "missing type",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_pair_without_second_type_v3",
+      "title": "pair without second type",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_reserved_type_v3",
+      "title": "reserved type",
       "group": "builtin/parser/constant-type",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -1683,6 +1911,15 @@
       "budget": null
     },
     {
+      "id": "builtin_parser_data_boolean_payload_v3",
+      "title": "boolean payload",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "builtin_parser_data_bytes_v3",
       "title": "bytes",
       "group": "builtin/parser/data",
@@ -1694,6 +1931,15 @@
     {
       "id": "builtin_parser_data_constructor_v3",
       "title": "constructor",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_data_empty_payload_v3",
+      "title": "empty payload",
       "group": "builtin/parser/data",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -1728,6 +1974,18 @@
       "budget": null
     },
     {
+      "id": "builtin_parser_data_split_empty_list_v3",
+      "title": "split empty list",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (List [])))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
+    },
+    {
       "id": "builtin_parser_data_unknown_v3",
       "title": "unknown",
       "group": "builtin/parser/data",
@@ -1735,6 +1993,18 @@
       "protocol_version": "11.0",
       "evaluation": "parse/decode error",
       "budget": null
+    },
+    {
+      "id": "builtin_parser_string_split_utf8_v3",
+      "title": "split utf8",
+      "group": "builtin/parser/string",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con string \"é\"))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
     },
     {
       "id": "builtin_parser_value_currencyid_too_long_1_v3",
@@ -2226,6 +2496,15 @@
       }
     },
     {
+      "id": "builtin_semantics_bdata_non_bytestring_v3",
+      "title": "non bytestring",
+      "group": "builtin/semantics/bData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_bdata_v3",
       "title": "bdata",
       "group": "builtin/semantics",
@@ -2550,6 +2829,15 @@
       }
     },
     {
+      "id": "builtin_semantics_bls12_381_g1_compress_non_point_v3",
+      "title": "non point",
+      "group": "builtin/semantics/bls12_381_G1_compress",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_bls12_381_g1_equal_equal_false_v3",
       "title": "equal false",
       "group": "builtin/semantics/bls12_381_G1_equal",
@@ -2641,6 +2929,15 @@
         "cpu": 52621911,
         "mem": 618
       }
+    },
+    {
+      "id": "builtin_semantics_bls12_381_g1_multiscalarmul_empty_non_point_list_v3",
+      "title": "empty non point list",
+      "group": "builtin/semantics/bls12_381_G1_multiScalarMul",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "builtin_semantics_bls12_381_g1_multiscalarmul_multiscalarmul_01_v3",
@@ -2918,6 +3215,15 @@
     {
       "id": "builtin_semantics_bls12_381_g1_multiscalarmul_multiscalarmul_13d_v3",
       "title": "multiscalarmul 13d",
+      "group": "builtin/semantics/bls12_381_G1_multiScalarMul",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_bls12_381_g1_multiscalarmul_unused_non_point_v3",
+      "title": "unused non point",
       "group": "builtin/semantics/bls12_381_G1_multiScalarMul",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -3294,6 +3600,15 @@
       }
     },
     {
+      "id": "builtin_semantics_bls12_381_g2_compress_non_point_v3",
+      "title": "non point",
+      "group": "builtin/semantics/bls12_381_G2_compress",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_bls12_381_g2_equal_equal_false_v3",
       "title": "equal false",
       "group": "builtin/semantics/bls12_381_G2_equal",
@@ -3385,6 +3700,15 @@
         "cpu": 167002250,
         "mem": 636
       }
+    },
+    {
+      "id": "builtin_semantics_bls12_381_g2_multiscalarmul_empty_non_point_list_v3",
+      "title": "empty non point list",
+      "group": "builtin/semantics/bls12_381_G2_multiScalarMul",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "builtin_semantics_bls12_381_g2_multiscalarmul_multiscalarmul_01_v3",
@@ -3662,6 +3986,15 @@
     {
       "id": "builtin_semantics_bls12_381_g2_multiscalarmul_multiscalarmul_13d_v3",
       "title": "multiscalarmul 13d",
+      "group": "builtin/semantics/bls12_381_G2_multiScalarMul",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_bls12_381_g2_multiscalarmul_unused_non_point_v3",
+      "title": "unused non point",
       "group": "builtin/semantics/bls12_381_G2_multiScalarMul",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -4287,6 +4620,15 @@
       "budget": null
     },
     {
+      "id": "builtin_semantics_chooseunit_non_unit_v3",
+      "title": "non unit",
+      "group": "builtin/semantics/chooseUnit",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_complementbytestring_case_01_v3",
       "title": "case 01",
       "group": "builtin/semantics/complementByteString",
@@ -4380,6 +4722,27 @@
       "id": "builtin_semantics_consbytestring_strict_byte_v3",
       "title": "strict byte",
       "group": "builtin/semantics/consByteString",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_constrdata_empty_data_list_v3",
+      "title": "empty data list",
+      "group": "builtin/semantics/constrData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (Constr 0 [])))",
+      "budget": {
+        "cpu": 102251,
+        "mem": 632
+      }
+    },
+    {
+      "id": "builtin_semantics_constrdata_empty_integer_list_v3",
+      "title": "empty integer list",
+      "group": "builtin/semantics/constrData",
       "plutus_version": "V3",
       "protocol_version": "11.0",
       "evaluation": "evaluation failure",
@@ -6168,6 +6531,15 @@
       }
     },
     {
+      "id": "builtin_semantics_fstpair_non_pair_v3",
+      "title": "non pair",
+      "group": "builtin/semantics/fstPair",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_fstpair_v3",
       "title": "fstpair",
       "group": "builtin/semantics",
@@ -6232,6 +6604,15 @@
         "cpu": 299612,
         "mem": 1064
       }
+    },
+    {
+      "id": "builtin_semantics_idata_non_integer_v3",
+      "title": "non integer",
+      "group": "builtin/semantics/iData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "builtin_semantics_idata_v3",
@@ -7257,6 +7638,27 @@
       }
     },
     {
+      "id": "builtin_semantics_listdata_empty_data_list_v3",
+      "title": "empty data list",
+      "group": "builtin/semantics/listData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (List [])))",
+      "budget": {
+        "cpu": 81952,
+        "mem": 432
+      }
+    },
+    {
+      "id": "builtin_semantics_listdata_empty_integer_list_v3",
+      "title": "empty integer list",
+      "group": "builtin/semantics/listData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_listdata_v3",
       "title": "listdata",
       "group": "builtin/semantics",
@@ -7425,6 +7827,36 @@
       }
     },
     {
+      "id": "builtin_semantics_mapdata_empty_data_list_v3",
+      "title": "empty data list",
+      "group": "builtin/semantics/mapData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_mapdata_empty_data_pairs_v3",
+      "title": "empty data pairs",
+      "group": "builtin/semantics/mapData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (Map [])))",
+      "budget": {
+        "cpu": 116346,
+        "mem": 432
+      }
+    },
+    {
+      "id": "builtin_semantics_mapdata_empty_mixed_pairs_v3",
+      "title": "empty mixed pairs",
+      "group": "builtin/semantics/mapData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_mapdata_v3",
       "title": "mapdata",
       "group": "builtin/semantics",
@@ -7560,6 +7992,15 @@
       }
     },
     {
+      "id": "builtin_semantics_mknildata_non_unit_v3",
+      "title": "non unit",
+      "group": "builtin/semantics/mkNilData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_mknildata_v3",
       "title": "mknildata",
       "group": "builtin/semantics",
@@ -7572,6 +8013,15 @@
       }
     },
     {
+      "id": "builtin_semantics_mknilpairdata_non_unit_v3",
+      "title": "non unit",
+      "group": "builtin/semantics/mkNilPairData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_mknilpairdata_v3",
       "title": "mknilpairdata",
       "group": "builtin/semantics",
@@ -7582,6 +8032,24 @@
         "cpu": 55491,
         "mem": 432
       }
+    },
+    {
+      "id": "builtin_semantics_mkpairdata_non_data_first_v3",
+      "title": "non data first",
+      "group": "builtin/semantics/mkPairData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_mkpairdata_non_data_second_v3",
+      "title": "non data second",
+      "group": "builtin/semantics/mkPairData",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "builtin_semantics_mkpairdata_v3",
@@ -9171,6 +9639,15 @@
       }
     },
     {
+      "id": "builtin_semantics_sndpair_non_pair_v3",
+      "title": "non pair",
+      "group": "builtin/semantics/sndPair",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_sndpair_v3",
       "title": "sndpair",
       "group": "builtin/semantics",
@@ -9303,6 +9780,15 @@
       "id": "builtin_semantics_taillist_taillist_partial_v3",
       "title": "taillist partial",
       "group": "builtin/semantics/tailList",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_trace_non_string_v3",
+      "title": "non string",
+      "group": "builtin/semantics/trace",
       "plutus_version": "V3",
       "protocol_version": "11.0",
       "evaluation": "evaluation failure",
@@ -11511,6 +11997,15 @@
       "budget": null
     },
     {
+      "id": "builtin_semantics_writebits_empty_bool_indices_v3",
+      "title": "empty bool indices",
+      "group": "builtin/semantics/writeBits",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "builtin_semantics_writebits_index_2pow64_v3",
       "title": "index 2pow64",
       "group": "builtin/semantics/writeBits",
@@ -12093,6 +12588,48 @@
       }
     },
     {
+      "id": "term_apply_apply_across_checkpoint_v3",
+      "title": "apply across checkpoint",
+      "group": "term/apply",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.1.0 (con unit ()))",
+      "budget": {
+        "cpu": 3381308,
+        "mem": 20602
+      }
+    },
+    {
+      "id": "term_apply_constructor_as_function_v3",
+      "title": "constructor as function",
+      "group": "term/apply",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_apply_delay_as_function_v3",
+      "title": "delay as function",
+      "group": "term/apply",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_apply_force_across_checkpoint_v3",
+      "title": "force across checkpoint",
+      "group": "term/apply",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.1.0 (con unit ()))",
+      "budget": {
+        "cpu": 3405995,
+        "mem": 20532
+      }
+    },
+    {
       "id": "term_argexpected_v3",
       "title": "argexpected",
       "group": "term",
@@ -12253,6 +12790,69 @@
         "cpu": 80100,
         "mem": 600
       }
+    },
+    {
+      "id": "term_case_unsupported_builtin_v3",
+      "title": "unsupported builtin",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_delay_v3",
+      "title": "unsupported delay",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_g1_v3",
+      "title": "unsupported g1",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_g2_v3",
+      "title": "unsupported g2",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_ml_result_v3",
+      "title": "unsupported ml result",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_string_v3",
+      "title": "unsupported string",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_unsupported_value_v3",
+      "title": "unsupported value",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "term_closure_v3",
@@ -12702,6 +13302,15 @@
       }
     },
     {
+      "id": "term_constr_tag_eleven_bytes_v3",
+      "title": "tag eleven bytes",
+      "group": "term/constr",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_constr_wrapped_tag_v3",
       "title": "wrapped tag",
       "group": "term/constr",
@@ -12801,6 +13410,15 @@
       "budget": null
     },
     {
+      "id": "term_force_force_constructor_v3",
+      "title": "force constructor",
+      "group": "term/force",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "term_lam_capture_in_case_v3",
       "title": "capture in case",
       "group": "term/lam",
@@ -12873,6 +13491,15 @@
       "budget": null
     },
     {
+      "id": "term_parser_empty_input_v3",
+      "title": "empty input",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_parser_error_keyword_v3",
       "title": "error keyword",
       "group": "term/parser",
@@ -12909,6 +13536,15 @@
       "budget": null
     },
     {
+      "id": "term_parser_missing_body_v3",
+      "title": "missing body",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_parser_missing_comment_end_v3",
       "title": "missing comment end",
       "group": "term/parser",
@@ -12918,8 +13554,35 @@
       "budget": null
     },
     {
+      "id": "term_parser_reserved_term_v3",
+      "title": "reserved term",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "term_parser_truncated_version_v3",
+      "title": "truncated version",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_parser_unclosed_program_v3",
       "title": "unclosed program",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "term_parser_unknown_builtin_v3",
+      "title": "unknown builtin",
       "group": "term/parser",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -12971,6 +13634,165 @@
       "group": "term",
       "plutus_version": "V3",
       "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "builtin_semantics_consbytestring_wrapped_byte_v1",
+      "title": "wrapped byte",
+      "group": "builtin/semantics/consByteString",
+      "plutus_version": "V1",
+      "protocol_version": "12.0",
+      "evaluation": "(program 1.0.0 (con bytestring #ff80))",
+      "budget": {
+        "cpu": 152288,
+        "mem": 602
+      }
+    },
+    {
+      "id": "builtin_semantics_consbytestring_wrapped_byte_v2",
+      "title": "wrapped byte",
+      "group": "builtin/semantics/consByteString",
+      "plutus_version": "V2",
+      "protocol_version": "12.0",
+      "evaluation": "(program 1.0.0 (con bytestring #ff80))",
+      "budget": {
+        "cpu": 152288,
+        "mem": 602
+      }
+    },
+    {
+      "id": "builtin_semantics_consbytestring_strict_byte_v3",
+      "title": "strict byte",
+      "group": "builtin/semantics/consByteString",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_before_core_1_2_v3",
+      "title": "data before core 1 2",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_bytes_v3",
+      "title": "data bytes",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_empty_fields_v3",
+      "title": "data empty fields",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "(program 1.2.0 (con (list data) []))",
+      "budget": {
+        "cpu": 64100,
+        "mem": 500
+      }
+    },
+    {
+      "id": "term_case_data_index_equal_to_count_v3",
+      "title": "data index equal to count",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_integer_v3",
+      "title": "data integer",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_list_v3",
+      "title": "data list",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_map_v3",
+      "title": "data map",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_max_tag_v3",
+      "title": "data max tag",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_no_branches_v3",
+      "title": "data no branches",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_non_function_v3",
+      "title": "data non function",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_case_data_select_second_v3",
+      "title": "data select second",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "(program 1.2.0 (con (list data) [I 7, B #ab]))",
+      "budget": {
+        "cpu": 64100,
+        "mem": 500
+      }
+    },
+    {
+      "id": "builtin_semantics_addinteger_core_1_2_v4",
+      "title": "core 1 2",
+      "group": "builtin/semantics/addInteger",
+      "plutus_version": "V4",
+      "protocol_version": "12.0",
+      "evaluation": "(program 1.2.0 (con integer 2))",
+      "budget": {
+        "cpu": 181308,
+        "mem": 602
+      }
+    },
+    {
+      "id": "builtin_semantics_consbytestring_strict_byte_v4",
+      "title": "strict byte",
+      "group": "builtin/semantics/consByteString",
+      "plutus_version": "V4",
+      "protocol_version": "12.0",
       "evaluation": "evaluation failure",
       "budget": null
     }
