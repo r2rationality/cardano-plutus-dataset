@@ -1,0 +1,1 @@
+(program 1.1.0 (lam z (case (constr 0 (con integer 42)) (lam y (constr 1 y (con integer 42) z)) (error))))
