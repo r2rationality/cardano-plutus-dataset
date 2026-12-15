@@ -1707,6 +1707,15 @@
       "budget": null
     },
     {
+      "id": "builtin_parser_bytestring_excess_padding_v3",
+      "title": "excess padding",
+      "group": "builtin/parser/bytestring",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "builtin_parser_bytestring_missing_length_v3",
       "title": "missing length",
       "group": "builtin/parser/bytestring",
@@ -1793,6 +1802,33 @@
     {
       "id": "builtin_parser_constant_type_data_v3",
       "title": "data",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_empty_list_g1_v3",
+      "title": "empty list g1",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_empty_list_g2_v3",
+      "title": "empty list g2",
+      "group": "builtin/parser/constant-type",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_constant_type_empty_list_ml_result_v3",
+      "title": "empty list ml result",
       "group": "builtin/parser/constant-type",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -1911,6 +1947,18 @@
       "budget": null
     },
     {
+      "id": "builtin_parser_data_bignum_constructor_index_v3",
+      "title": "bignum constructor index",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (Constr 7 [])))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
+    },
+    {
       "id": "builtin_parser_data_boolean_payload_v3",
       "title": "boolean payload",
       "group": "builtin/parser/data",
@@ -1940,6 +1988,36 @@
     {
       "id": "builtin_parser_data_empty_payload_v3",
       "title": "empty payload",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_data_indefinite_constructor_fields_v3",
+      "title": "indefinite constructor fields",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "(program 1.0.0 (con data (Constr 0 [])))",
+      "budget": {
+        "cpu": 16100,
+        "mem": 200
+      }
+    },
+    {
+      "id": "builtin_parser_data_indefinite_constructor_pair_v3",
+      "title": "indefinite constructor pair",
+      "group": "builtin/parser/data",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "builtin_parser_data_indefinite_map_v3",
+      "title": "indefinite map",
       "group": "builtin/parser/data",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -12768,6 +12846,15 @@
       "budget": null
     },
     {
+      "id": "term_case_free_unselected_branch_v3",
+      "title": "free unselected branch",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "term_case_integer_from_pv11_v3",
       "title": "integer from pv11",
       "group": "term/case",
@@ -13302,6 +13389,15 @@
       }
     },
     {
+      "id": "term_constr_free_delayed_field_v3",
+      "title": "free delayed field",
+      "group": "term/constr",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "term_constr_tag_eleven_bytes_v3",
       "title": "tag eleven bytes",
       "group": "term/constr",
@@ -13455,6 +13551,15 @@
       }
     },
     {
+      "id": "term_lam_zero_index_v3",
+      "title": "zero index",
+      "group": "term/lam",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "term_nonfunctionalapplication_v3",
       "title": "nonfunctionalapplication",
       "group": "term",
@@ -13509,6 +13614,15 @@
       "budget": null
     },
     {
+      "id": "term_parser_excess_final_padding_v3",
+      "title": "excess final padding",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_parser_force_keyword_v3",
       "title": "force keyword",
       "group": "term/parser",
@@ -13536,6 +13650,15 @@
       "budget": null
     },
     {
+      "id": "term_parser_leading_underscore_v3",
+      "title": "leading underscore",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
       "id": "term_parser_missing_body_v3",
       "title": "missing body",
       "group": "term/parser",
@@ -13547,6 +13670,15 @@
     {
       "id": "term_parser_missing_comment_end_v3",
       "title": "missing comment end",
+      "group": "term/parser",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "parse/decode error",
+      "budget": null
+    },
+    {
+      "id": "term_parser_quoted_name_v3",
+      "title": "quoted name",
       "group": "term/parser",
       "plutus_version": "V3",
       "protocol_version": "11.0",
@@ -13774,6 +13906,24 @@
         "cpu": 64100,
         "mem": 500
       }
+    },
+    {
+      "id": "term_case_free_unselected_branch_v3",
+      "title": "free unselected branch",
+      "group": "term/case",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
+      "id": "term_constr_free_delayed_field_v3",
+      "title": "free delayed field",
+      "group": "term/constr",
+      "plutus_version": "V3",
+      "protocol_version": "12.0",
+      "evaluation": "evaluation failure",
+      "budget": null
     },
     {
       "id": "builtin_semantics_addinteger_core_1_2_v4",

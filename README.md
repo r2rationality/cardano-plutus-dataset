@@ -1,7 +1,7 @@
 # Cardano Plutus dataset
 
 This dataset extends the [original UPLC conformance archive](https://pub-2239d82d9a074482b2eb2c886191cb4e.r2.dev/uplc-conformance.tar.zst)
-with 194 manual cases. It includes all 1,064 original UPLC programs and the six original cost models.
+with 210 manual cases. It includes all 1,064 original UPLC programs and the six original cost models.
 
 The archive pairs [constr-07](protocol-version-11/v3/term/constr/constr-07/constr-07.uplc)
 with a different Flat program. The UPLC tag `-5` is invalid and has no unsigned Flat encoding.
@@ -14,6 +14,12 @@ Flat bytes with matching UPLC. Its valid tag `18446744073709551611` allows evalu
 [PRAGMA expectations](https://github.com/pragma-org/node-diversity-conformance/blob/main/scenarios/uplc-conformance/expectations.json)
 for the original programs with the outcomes and budgets of the manual cases.
 Add an entry for each new case and Plutus version, including the protocol version.
+
+A case has a `.uplc` file, a `.flat` file, or both with the same base name. A `.flat` file
+contains raw Flat bytes written in hexadecimal. The runner compares the generic and optimized
+decoders for every supplied input and also compares representations when both are present.
+For UPLC-only cases it generates Flat when possible. Flat-only cases use the supplied
+bytes directly. Both formats share one expected result and budget in `expectations.json`.
 
 For seven V3 `dropList` cases under protocol 11, CI uses PRAGMA's `out of budget` result
 and a null budget. The archive's companion files retain their original values.
@@ -37,7 +43,7 @@ V3 cases may expose missing type checks in TurboCardano. Each expects evaluation
 | `writeBits` | 1 | Empty boolean indices are accepted as an empty list of integers. |
 | `bls12_381_G1_multiScalarMul`, `bls12_381_G2_multiScalarMul` | 4 | Empty scalars skip point type checks even when the point list has an element. |
 
-Twenty-four V3 parser cases at protocol 11 include explicit `.flat` and `.flat.expected`
+The original 24 manual V3 parser cases at protocol 11 include explicit `.flat` and `.flat.expected`
 files. Twenty-one pair malformed UPLC and Flat inputs that should both fail to decode.
 The `empty-input` case uses two zero-byte files. Three valid cases split a bytestring,
 a UTF-8 character or CBOR Data across chunks and give the canonical encoding as the result.
@@ -47,9 +53,76 @@ The protocol 12 Data case tests use Core 1.2.0 and include a Core 1.1.0 rejectio
 The two `across-checkpoint` programs check exact CPU and memory charges when an application
 or a force crosses the evaluator's 200-step accounting boundary.
 
+## Differences between the specification and Haskell
+
+The following 16 Plutus V3 scenarios follow the [Plutus Core specification](https://plutus.cardano.intersectmbo.org/resources/plutus-core-spec.pdf).
+The comparisons use the [specification and Haskell source at `7272e4c`](https://github.com/IntersectMBO/plutus/tree/7272e4c7e375d557a9622950ef497148a4ee67f6),
+the tip of `master` on 2026-12-15. The Haskell outcomes below are derived from source inspection.
+Decoder acceptance describes the individual program or constant, without a transaction or ledger arguments.
+
+### UPLC names
+
+[leading-underscore](protocol-version-11/v3/term/parser/leading-underscore/leading-underscore.uplc) binds `_x`. [quoted-name](protocol-version-11/v3/term/parser/quoted-name/quoted-name.uplc) surrounds both occurrences of `x` with backticks.
+Each program would be the identity function if accepted. The [lexical grammar][names] requires an ASCII
+letter first and has no quoting syntax, so both expect `parse/decode error`. Haskell permits an
+[initial underscore][identifier] and has a separate [quoted name parser][quoted].
+
+### Variable indices and scope
+
+[zero-index](protocol-version-11/v3/term/lam/zero-index/zero-index.flat) uses `010000200001`, a lambda with variable index zero.
+Changing that index to one gives the identity function, `010000200101`.
+The [Flat variable decoder][index] requires a positive index. Haskell [reads a Word64][word]
+and rejects zero in [scope checking][scope]. As with the original [top-level variable](protocol-version-11/v3/term/var/var.flat),
+the runner reports `evaluation failure` for a scope error. That label alone cannot distinguish the rejection stage.
+
+The [closed-term rule][closed] applies to the [whole program before execution][phase].
+These two inputs use index one at depth zero. Each has an equivalent UPLC file with the free name `x`.
+
+| Input | Protocol 11 | Protocol 12 | Why evaluation alone can miss the error |
+| --- | --- | --- | --- |
+| `case` | [Flat](protocol-version-11/v3/term/case/free-unselected-branch/free-unselected-branch.flat) | [Flat](protocol-version-12/v3/term/case/free-unselected-branch/free-unselected-branch.flat) | Constructor 0 selects the unit branch. The other branch contains `x`. |
+| `constr` | [Flat](protocol-version-11/v3/term/constr/free-delayed-field/free-delayed-field.flat) | [Flat](protocol-version-12/v3/term/constr/free-delayed-field/free-delayed-field.flat) | The field delays `x` and the enclosing function ignores the constructor and returns unit. |
+
+All four expect `evaluation failure`. For the supplied Flat programs, Haskell [skips both nodes][scope]
+in its [pre-Dijkstra scope check][mode], so neither free variable is reached during evaluation.
+[Dijkstra starts at protocol 12][version], where the full check rejects both. The protocol 12 copies
+keep the bytes and Core version 1.1.0 unchanged to isolate this difference.
+
+### Flat padding and BLS constants
+
+- [excess-padding](protocol-version-11/v3/builtin/parser/bytestring/excess-padding/excess-padding.flat) replaces `01000048810001` with `0100004880010001` inside an empty bytestring constant.
+  [excess-final-padding](protocol-version-11/v3/term/parser/excess-final-padding/excess-final-padding.flat) replaces `0100004981` with `010000498001` at the end of a unit program.
+  Both add eight zero bits before the terminating one. The [padding rule][pad] permits one to eight bits,
+  and [final padding][end] must exhaust the input. Haskell [scans for the first one][filler] inside a bytestring
+  and uses a [recursive filler][post] at the [end of a program][finish]. Both longer forms can therefore decode.
+- [empty-list-g1](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g1/empty-list-g1.flat), [empty-list-g2](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g2/empty-list-g2.flat) and [empty-list-ml-result](protocol-version-11/v3/builtin/parser/constant-type/empty-list-ml-result/empty-list-ml-result.flat) use type tags 9, 10 and 11.
+  The [Flat specification][bls] rejects each tag even inside an empty list. Haskell [recognizes the tags][tags]
+  and [builds a list decoder][list]. An [empty list][empty] never calls the [element decoder][g1] that would fail.
+
+All five expect `parse/decode error`. The inputs are Flat-only so a textual parser cannot mask the result.
+
+### CBOR inside Flat Data constants
+
+The hex below is the CBOR payload of each [Flat Data constant][payload]. The linked inputs include
+the complete Flat framing. The [Data decoder rules][data] and [Haskell implementation][hsdata]
+differ on the first three inputs. The fourth is a positive control.
+
+| Input | CBOR | Expected outcome | Haskell decoder |
+| --- | --- | --- | --- |
+| [indefinite-map](protocol-version-11/v3/builtin/parser/data/indefinite-map/indefinite-map.flat) | `bf0001ff` | Reject the indefinite map containing the pair 0 → 1. | `decodeMapLenOrIndef` accepts it. |
+| [indefinite-constructor-pair](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-pair/indefinite-constructor-pair.flat) | `d8669f0080ff` | Reject the indefinite outer array under tag 102. It must declare length two. | Accepts an indefinite array with exactly two items. |
+| [bignum-constructor-index](protocol-version-11/v3/builtin/parser/data/bignum-constructor-index/bignum-constructor-index.flat) | `d86682c2410780` | Accept `Constr 7 []`. The [integer decoder][integer] permits tag 2 and 7 fits in Word64. | `decodeWord64` rejects the bignum representation. |
+| [indefinite-constructor-fields](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-fields/indefinite-constructor-fields.flat) | `d86682009fff` | Accept `Constr 0 []`. Only the inner field list is indefinite. | Accepts it. |
+
+The two successful cases each evaluate one constant. Their `.flat.expected` files use the
+[specified encoder][encoding] with compact constructor tags and indefinite empty fields
+(`d905009fff` and `d8799fff`). Definite empty fields (`80`) decode to the same values.
+The runner compares decoded terms, so these checks do not require byte-identical output.
+
 ## Manually added cases
 
-Each link opens the input program. The same directory contains its `.uplc.expected` and `.budget` files.
+Each link opens the UPLC input when available or the Flat input for Flat-only cases.
+The same directory contains the matching `.uplc.expected` or `.flat.expected` file and a `.budget` file.
 The manual outcomes and budgets are derived expectations awaiting verification with a reference evaluator.
 
 ### Protocol 7 · Plutus V2
@@ -124,6 +197,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | --- | --- | --- |
 | `builtin/constant/array` | [array-type](protocol-version-11/v3/builtin/constant/array/array-type/array-type.uplc) | Success |
 | `builtin/constant/list` | [nested-batch-six](protocol-version-11/v3/builtin/constant/list/nested-batch-six/nested-batch-six.uplc) | Success |
+| `builtin/parser/bytestring` | [excess-padding](protocol-version-11/v3/builtin/parser/bytestring/excess-padding/excess-padding.flat) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-length](protocol-version-11/v3/builtin/parser/bytestring/missing-length/missing-length.uplc) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-terminator](protocol-version-11/v3/builtin/parser/bytestring/missing-terminator/missing-terminator.uplc) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-value](protocol-version-11/v3/builtin/parser/bytestring/missing-value/missing-value.uplc) | parse/decode error |
@@ -134,6 +208,9 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/parser/constant-type` | [bare-list](protocol-version-11/v3/builtin/parser/constant-type/bare-list/bare-list.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [bare-pair](protocol-version-11/v3/builtin/parser/constant-type/bare-pair/bare-pair.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [data](protocol-version-11/v3/builtin/parser/constant-type/data/data.uplc) | parse/decode error |
+| `builtin/parser/constant-type` | [empty-list-g1](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g1/empty-list-g1.flat) | parse/decode error |
+| `builtin/parser/constant-type` | [empty-list-g2](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g2/empty-list-g2.flat) | parse/decode error |
+| `builtin/parser/constant-type` | [empty-list-ml-result](protocol-version-11/v3/builtin/parser/constant-type/empty-list-ml-result/empty-list-ml-result.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [header-31](protocol-version-11/v3/builtin/parser/constant-type/header-31/header-31.uplc) | Success |
 | `builtin/parser/constant-type` | [header-33](protocol-version-11/v3/builtin/parser/constant-type/header-33/header-33.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [integer](protocol-version-11/v3/builtin/parser/constant-type/integer/integer.uplc) | parse/decode error |
@@ -146,10 +223,14 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/parser/constant-type` | [unit](protocol-version-11/v3/builtin/parser/constant-type/unit/unit.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [unsupported-application](protocol-version-11/v3/builtin/parser/constant-type/unsupported-application/unsupported-application.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [value](protocol-version-11/v3/builtin/parser/constant-type/value/value.uplc) | parse/decode error |
+| `builtin/parser/data` | [bignum-constructor-index](protocol-version-11/v3/builtin/parser/data/bignum-constructor-index/bignum-constructor-index.uplc) | Success |
 | `builtin/parser/data` | [boolean-payload](protocol-version-11/v3/builtin/parser/data/boolean-payload/boolean-payload.uplc) | parse/decode error |
 | `builtin/parser/data` | [bytes](protocol-version-11/v3/builtin/parser/data/bytes/bytes.uplc) | parse/decode error |
 | `builtin/parser/data` | [constructor](protocol-version-11/v3/builtin/parser/data/constructor/constructor.uplc) | parse/decode error |
 | `builtin/parser/data` | [empty-payload](protocol-version-11/v3/builtin/parser/data/empty-payload/empty-payload.uplc) | parse/decode error |
+| `builtin/parser/data` | [indefinite-constructor-fields](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-fields/indefinite-constructor-fields.flat) | Success |
+| `builtin/parser/data` | [indefinite-constructor-pair](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-pair/indefinite-constructor-pair.flat) | parse/decode error |
+| `builtin/parser/data` | [indefinite-map](protocol-version-11/v3/builtin/parser/data/indefinite-map/indefinite-map.flat) | parse/decode error |
 | `builtin/parser/data` | [integer](protocol-version-11/v3/builtin/parser/data/integer/integer.uplc) | parse/decode error |
 | `builtin/parser/data` | [list](protocol-version-11/v3/builtin/parser/data/list/list.uplc) | parse/decode error |
 | `builtin/parser/data` | [map](protocol-version-11/v3/builtin/parser/data/map/map.uplc) | parse/decode error |
@@ -239,6 +320,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `term/apply` | [constructor-as-function](protocol-version-11/v3/term/apply/constructor-as-function/constructor-as-function.uplc) | evaluation failure |
 | `term/apply` | [delay-as-function](protocol-version-11/v3/term/apply/delay-as-function/delay-as-function.uplc) | evaluation failure |
 | `term/apply` | [force-across-checkpoint](protocol-version-11/v3/term/apply/force-across-checkpoint/force-across-checkpoint.uplc) | Success |
+| `term/case` | [free-unselected-branch](protocol-version-11/v3/term/case/free-unselected-branch/free-unselected-branch.uplc) | evaluation failure |
 | `term/case` | [unsupported-builtin](protocol-version-11/v3/term/case/unsupported-builtin/unsupported-builtin.uplc) | evaluation failure |
 | `term/case` | [unsupported-delay](protocol-version-11/v3/term/case/unsupported-delay/unsupported-delay.uplc) | evaluation failure |
 | `term/case` | [unsupported-g1](protocol-version-11/v3/term/case/unsupported-g1/unsupported-g1.uplc) | evaluation failure |
@@ -253,21 +335,26 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `term/constr` | [fields-1024](protocol-version-11/v3/term/constr/fields-1024/fields-1024.uplc) | Success |
 | `term/constr` | [fields-1025](protocol-version-11/v3/term/constr/fields-1025/fields-1025.uplc) | parse/decode error |
 | `term/constr` | [fields-193](protocol-version-11/v3/term/constr/fields-193/fields-193.uplc) | Success |
+| `term/constr` | [free-delayed-field](protocol-version-11/v3/term/constr/free-delayed-field/free-delayed-field.uplc) | evaluation failure |
 | `term/constr` | [tag-eleven-bytes](protocol-version-11/v3/term/constr/tag-eleven-bytes/tag-eleven-bytes.uplc) | parse/decode error |
 | `term/constr` | [wrapped-tag](protocol-version-11/v3/term/constr/wrapped-tag/wrapped-tag.uplc) | evaluation failure |
 | `term/delay` | [capture-in-delay](protocol-version-11/v3/term/delay/capture-in-delay/capture-in-delay.uplc) | Success |
 | `term/force` | [force-constructor](protocol-version-11/v3/term/force/force-constructor/force-constructor.uplc) | evaluation failure |
 | `term/lam` | [capture-in-case](protocol-version-11/v3/term/lam/capture-in-case/capture-in-case.uplc) | Success |
+| `term/lam` | [zero-index](protocol-version-11/v3/term/lam/zero-index/zero-index.flat) | evaluation failure |
 | `term/parser` | [builtin-keyword](protocol-version-11/v3/term/parser/builtin-keyword/builtin-keyword.uplc) | parse/decode error |
 | `term/parser` | [constant-keyword](protocol-version-11/v3/term/parser/constant-keyword/constant-keyword.uplc) | parse/decode error |
 | `term/parser` | [delay-keyword](protocol-version-11/v3/term/parser/delay-keyword/delay-keyword.uplc) | parse/decode error |
 | `term/parser` | [empty-input](protocol-version-11/v3/term/parser/empty-input/empty-input.uplc) | parse/decode error |
 | `term/parser` | [error-keyword](protocol-version-11/v3/term/parser/error-keyword/error-keyword.uplc) | parse/decode error |
+| `term/parser` | [excess-final-padding](protocol-version-11/v3/term/parser/excess-final-padding/excess-final-padding.flat) | parse/decode error |
 | `term/parser` | [force-keyword](protocol-version-11/v3/term/parser/force-keyword/force-keyword.uplc) | parse/decode error |
 | `term/parser` | [lambda-keyword](protocol-version-11/v3/term/parser/lambda-keyword/lambda-keyword.uplc) | parse/decode error |
 | `term/parser` | [lambda-without-body](protocol-version-11/v3/term/parser/lambda-without-body/lambda-without-body.uplc) | parse/decode error |
+| `term/parser` | [leading-underscore](protocol-version-11/v3/term/parser/leading-underscore/leading-underscore.uplc) | parse/decode error |
 | `term/parser` | [missing-body](protocol-version-11/v3/term/parser/missing-body/missing-body.uplc) | parse/decode error |
 | `term/parser` | [missing-comment-end](protocol-version-11/v3/term/parser/missing-comment-end/missing-comment-end.uplc) | parse/decode error |
+| `term/parser` | [quoted-name](protocol-version-11/v3/term/parser/quoted-name/quoted-name.uplc) | parse/decode error |
 | `term/parser` | [reserved-term](protocol-version-11/v3/term/parser/reserved-term/reserved-term.uplc) | parse/decode error |
 | `term/parser` | [truncated-version](protocol-version-11/v3/term/parser/truncated-version/truncated-version.uplc) | parse/decode error |
 | `term/parser` | [unclosed-program](protocol-version-11/v3/term/parser/unclosed-program/unclosed-program.uplc) | parse/decode error |
@@ -303,6 +390,8 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `term/case` | [data-no-branches](protocol-version-12/v3/term/case/data-no-branches/data-no-branches.uplc) | evaluation failure |
 | `term/case` | [data-non-function](protocol-version-12/v3/term/case/data-non-function/data-non-function.uplc) | evaluation failure |
 | `term/case` | [data-select-second](protocol-version-12/v3/term/case/data-select-second/data-select-second.uplc) | Success |
+| `term/case` | [free-unselected-branch](protocol-version-12/v3/term/case/free-unselected-branch/free-unselected-branch.uplc) | evaluation failure |
+| `term/constr` | [free-delayed-field](protocol-version-12/v3/term/constr/free-delayed-field/free-delayed-field.uplc) | evaluation failure |
 
 ### Protocol 12 · Plutus V4
 
@@ -310,3 +399,29 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | --- | --- | --- |
 | `builtin/semantics/addInteger` | [core-1-2](protocol-version-12/v4/builtin/semantics/addInteger/core-1-2/core-1-2.uplc) | Success |
 | `builtin/semantics/consByteString` | [strict-byte](protocol-version-12/v4/builtin/semantics/consByteString/strict-byte/strict-byte.uplc) | evaluation failure |
+
+[names]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/untyped-grammar.tex#L18-L23
+[identifier]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Name/Unique.hs#L74-L87
+[quoted]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Parser/ParserCommon.hs#L215-L236
+[index]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L841-L848
+[word]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/FlatInstances.hs#L362-L366
+[closed]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/untyped-grammar.tex#L103-L111
+[phase]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L862-L867
+[scope]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/untyped-plutus-core/src/UntypedPlutusCore/Check/Scope.hs#L44-L69
+[version]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-ledger-api/src/PlutusLedgerApi/Common/ProtocolVersions.hs#L85-L91
+[mode]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-ledger-api/src/PlutusLedgerApi/Common/Eval.hs#L130-L134
+[pad]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L80-L109
+[end]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L359-L370
+[filler]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/flat/src/PlutusCore/Flat/Decoder/Strict.hs#L301-L318
+[post]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/flat/src/PlutusCore/Flat/Filler.hs#L26-L37
+[finish]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/flat/src/PlutusCore/Flat/Filler.hs#L76-L81
+[bls]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L608-L618
+[tags]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Default/Universe.hs#L1137-L1158
+[list]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Default/Universe.hs#L167-L187
+[empty]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/flat/src/PlutusCore/Flat/Decoder/Strict.hs#L60-L88
+[g1]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Crypto/BLS12_381/G1.hs#L86-L94
+[payload]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/flat-serialisation.tex#L582-L584
+[data]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/data-cbor.tex#L445-L468
+[integer]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/data-cbor.tex#L315-L326
+[encoding]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/doc/plutus-core-spec/data-cbor.tex#L345-L368
+[hsdata]: https://github.com/IntersectMBO/plutus/blob/7272e4c7e375d557a9622950ef497148a4ee67f6/plutus-core/plutus-core/src/PlutusCore/Data.hs#L277-L307
