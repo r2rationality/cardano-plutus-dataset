@@ -1,7 +1,7 @@
 # Cardano Plutus dataset
 
 This dataset extends the [original UPLC conformance archive](https://pub-2239d82d9a074482b2eb2c886191cb4e.r2.dev/uplc-conformance.tar.zst)
-with 210 manual cases. It includes all 1,064 original UPLC programs and the six original cost models.
+with 270 manual cases. It includes all 1,064 original UPLC programs and the six original cost models.
 
 The archive pairs [constr-07](protocol-version-11/v3/term/constr/constr-07/constr-07.uplc)
 with a different Flat program. The UPLC tag `-5` is invalid and has no unsigned Flat encoding.
@@ -22,7 +22,8 @@ For UPLC-only cases it generates Flat when possible. Flat-only cases use the sup
 bytes directly. Both formats share one expected result and budget in `expectations.json`.
 
 For seven V3 `dropList` cases under protocol 11, CI uses PRAGMA's `out of budget` result
-and a null budget. The archive's companion files retain their original values.
+and a null budget. The seven `.flat.expected` files agree with that limit. The original
+`.uplc.expected` and `.budget` files are preserved as imported, including unrestricted results.
 
 For V2 at protocols 7 and 8, the tests use the 175 V2 parameters from
 [the February 2023 snapshot](https://github.com/r2rationality/turbocardano/blob/main/etc/plutus/2023-02-14.json).
@@ -33,20 +34,30 @@ V4 uses the [Dijkstra genesis model](https://github.com/r2rationality/turbocarda
 ## Specification checks
 
 The [Plutus Core specification](https://plutus.cardano.intersectmbo.org/resources/plutus-core-spec.pdf)
-defines the argument types even for unused arguments and empty lists. Twelve protocol 11
-V3 cases may expose missing type checks in TurboCardano. Each expects evaluation failure.
+defines the argument types even for unused arguments and empty lists. Seventeen protocol 11
+V3 cases check argument types. Each expects evaluation failure.
 
 | Builtins | Cases | What may go wrong |
 | --- | ---: | --- |
 | `mkNilData`, `mkNilPairData`, `trace` | 3 | The unit argument is ignored or the message is logged without checking its type. |
-| `constrData`, `listData`, `mapData` | 4 | An empty list skips validation of the Data or pair element type. |
+| `constrData`, `listData`, `mapData` | 5 | An empty list skips validation of the Data element type or either side of a pair. |
 | `writeBits` | 1 | Empty boolean indices are accepted as an empty list of integers. |
-| `bls12_381_G1_multiScalarMul`, `bls12_381_G2_multiScalarMul` | 4 | Empty scalars skip point type checks even when the point list has an element. |
+| `bls12_381_G1_multiScalarMul`, `bls12_381_G2_multiScalarMul` | 8 | Empty lists skip checks for integer scalars and points in the required group. |
 
 The original 24 manual V3 parser cases at protocol 11 include explicit `.flat` and `.flat.expected`
 files. Twenty-one pair malformed UPLC and Flat inputs that should both fail to decode.
 The `empty-input` case uses two zero-byte files. Three valid cases split a bytestring,
 a UTF-8 character or CBOR Data across chunks and give the canonical encoding as the result.
+
+The additional parser cases distinguish raw Flat decoding from UPLC text parsing.
+The Flat integer in `unterminated-varint` has 20,000 bytes of program input with no terminating
+group. The Data cases check the 64-byte limit per CBOR chunk, both sides of the Word64 index
+limit and the two-item payload required by tag 102.
+
+The UPLC comment cases preserve a bare carriage return and a final comment without a newline.
+The Unicode cases include independently encoded Flat strings for replacement characters and
+supplementary code points. `escape-and-question-mark` checks the text parser extensions
+`\e` and `\?` against the bytes `1b3f`. The grammar leaves the details of literal syntax open.
 
 The protocol 10 `serialiseData` cases construct out-of-range tags at evaluation time.
 The protocol 12 Data case tests use Core 1.2.0 and include a Core 1.1.0 rejection control.
@@ -198,6 +209,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/constant/array` | [array-type](protocol-version-11/v3/builtin/constant/array/array-type/array-type.uplc) | Success |
 | `builtin/constant/list` | [nested-batch-six](protocol-version-11/v3/builtin/constant/list/nested-batch-six/nested-batch-six.uplc) | Success |
 | `builtin/parser/bytestring` | [excess-padding](protocol-version-11/v3/builtin/parser/bytestring/excess-padding/excess-padding.flat) | parse/decode error |
+| `builtin/parser/bytestring` | [misaligned-padding](protocol-version-11/v3/builtin/parser/bytestring/misaligned-padding/misaligned-padding.flat) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-length](protocol-version-11/v3/builtin/parser/bytestring/missing-length/missing-length.uplc) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-terminator](protocol-version-11/v3/builtin/parser/bytestring/missing-terminator/missing-terminator.uplc) | parse/decode error |
 | `builtin/parser/bytestring` | [missing-value](protocol-version-11/v3/builtin/parser/bytestring/missing-value/missing-value.uplc) | parse/decode error |
@@ -208,6 +220,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/parser/constant-type` | [bare-list](protocol-version-11/v3/builtin/parser/constant-type/bare-list/bare-list.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [bare-pair](protocol-version-11/v3/builtin/parser/constant-type/bare-pair/bare-pair.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [data](protocol-version-11/v3/builtin/parser/constant-type/data/data.uplc) | parse/decode error |
+| `builtin/parser/constant-type` | [double-applied-list](protocol-version-11/v3/builtin/parser/constant-type/double-applied-list/double-applied-list.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [empty-list-g1](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g1/empty-list-g1.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [empty-list-g2](protocol-version-11/v3/builtin/parser/constant-type/empty-list-g2/empty-list-g2.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [empty-list-ml-result](protocol-version-11/v3/builtin/parser/constant-type/empty-list-ml-result/empty-list-ml-result.flat) | parse/decode error |
@@ -217,16 +230,29 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/parser/constant-type` | [list-without-element-type](protocol-version-11/v3/builtin/parser/constant-type/list-without-element-type/list-without-element-type.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [missing-type-constructor](protocol-version-11/v3/builtin/parser/constant-type/missing-type-constructor/missing-type-constructor.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [missing-type](protocol-version-11/v3/builtin/parser/constant-type/missing-type/missing-type.uplc) | parse/decode error |
+| `builtin/parser/constant-type` | [pair-missing-application](protocol-version-11/v3/builtin/parser/constant-type/pair-missing-application/pair-missing-application.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [pair-without-second-type](protocol-version-11/v3/builtin/parser/constant-type/pair-without-second-type/pair-without-second-type.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [reserved-type](protocol-version-11/v3/builtin/parser/constant-type/reserved-type/reserved-type.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [string](protocol-version-11/v3/builtin/parser/constant-type/string/string.uplc) | parse/decode error |
+| `builtin/parser/constant-type` | [surplus-type-tag](protocol-version-11/v3/builtin/parser/constant-type/surplus-type-tag/surplus-type-tag.flat) | parse/decode error |
 | `builtin/parser/constant-type` | [unit](protocol-version-11/v3/builtin/parser/constant-type/unit/unit.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [unsupported-application](protocol-version-11/v3/builtin/parser/constant-type/unsupported-application/unsupported-application.uplc) | parse/decode error |
 | `builtin/parser/constant-type` | [value](protocol-version-11/v3/builtin/parser/constant-type/value/value.uplc) | parse/decode error |
+| `builtin/parser/data` | [bignum-chunk-65](protocol-version-11/v3/builtin/parser/data/bignum-chunk-65/bignum-chunk-65.flat) | parse/decode error |
 | `builtin/parser/data` | [bignum-constructor-index](protocol-version-11/v3/builtin/parser/data/bignum-constructor-index/bignum-constructor-index.uplc) | Success |
 | `builtin/parser/data` | [boolean-payload](protocol-version-11/v3/builtin/parser/data/boolean-payload/boolean-payload.uplc) | parse/decode error |
 | `builtin/parser/data` | [bytes](protocol-version-11/v3/builtin/parser/data/bytes/bytes.uplc) | parse/decode error |
+| `builtin/parser/data` | [bytes-64](protocol-version-11/v3/builtin/parser/data/bytes-64/bytes-64.uplc) | Success |
+| `builtin/parser/data` | [bytes-65](protocol-version-11/v3/builtin/parser/data/bytes-65/bytes-65.flat) | parse/decode error |
+| `builtin/parser/data` | [chunk-65](protocol-version-11/v3/builtin/parser/data/chunk-65/chunk-65.flat) | parse/decode error |
 | `builtin/parser/data` | [constructor](protocol-version-11/v3/builtin/parser/data/constructor/constructor.uplc) | parse/decode error |
+| `builtin/parser/data` | [constructor-fields-not-list](protocol-version-11/v3/builtin/parser/data/constructor-fields-not-list/constructor-fields-not-list.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-index-chunked-overflow](protocol-version-11/v3/builtin/parser/data/constructor-index-chunked-overflow/constructor-index-chunked-overflow.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-index-overflow](protocol-version-11/v3/builtin/parser/data/constructor-index-overflow/constructor-index-overflow.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-pair-long](protocol-version-11/v3/builtin/parser/data/constructor-pair-long/constructor-pair-long.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-pair-short](protocol-version-11/v3/builtin/parser/data/constructor-pair-short/constructor-pair-short.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-tag-1279](protocol-version-11/v3/builtin/parser/data/constructor-tag-1279/constructor-tag-1279.flat) | parse/decode error |
+| `builtin/parser/data` | [constructor-tag-1401](protocol-version-11/v3/builtin/parser/data/constructor-tag-1401/constructor-tag-1401.flat) | parse/decode error |
 | `builtin/parser/data` | [empty-payload](protocol-version-11/v3/builtin/parser/data/empty-payload/empty-payload.uplc) | parse/decode error |
 | `builtin/parser/data` | [indefinite-constructor-fields](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-fields/indefinite-constructor-fields.flat) | Success |
 | `builtin/parser/data` | [indefinite-constructor-pair](protocol-version-11/v3/builtin/parser/data/indefinite-constructor-pair/indefinite-constructor-pair.flat) | parse/decode error |
@@ -234,16 +260,39 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/parser/data` | [integer](protocol-version-11/v3/builtin/parser/data/integer/integer.uplc) | parse/decode error |
 | `builtin/parser/data` | [list](protocol-version-11/v3/builtin/parser/data/list/list.uplc) | parse/decode error |
 | `builtin/parser/data` | [map](protocol-version-11/v3/builtin/parser/data/map/map.uplc) | parse/decode error |
+| `builtin/parser/data` | [max-bignum-index](protocol-version-11/v3/builtin/parser/data/max-bignum-index/max-bignum-index.uplc) | Success |
+| `builtin/parser/data` | [negative-bignum-chunk-65](protocol-version-11/v3/builtin/parser/data/negative-bignum-chunk-65/negative-bignum-chunk-65.flat) | parse/decode error |
+| `builtin/parser/data` | [negative-bignum-index](protocol-version-11/v3/builtin/parser/data/negative-bignum-index/negative-bignum-index.flat) | parse/decode error |
+| `builtin/parser/data` | [negative-constructor-index](protocol-version-11/v3/builtin/parser/data/negative-constructor-index/negative-constructor-index.flat) | parse/decode error |
+| `builtin/parser/data` | [split-bytes-65](protocol-version-11/v3/builtin/parser/data/split-bytes-65/split-bytes-65.uplc) | Success |
 | `builtin/parser/data` | [split-empty-list](protocol-version-11/v3/builtin/parser/data/split-empty-list/split-empty-list.uplc) | Success |
 | `builtin/parser/data` | [unknown](protocol-version-11/v3/builtin/parser/data/unknown/unknown.uplc) | parse/decode error |
+| `builtin/parser/data` | [unsupported-index-tag](protocol-version-11/v3/builtin/parser/data/unsupported-index-tag/unsupported-index-tag.flat) | parse/decode error |
+| `builtin/parser/integer` | [explicit-plus](protocol-version-11/v3/builtin/parser/integer/explicit-plus/explicit-plus.uplc) | Success |
+| `builtin/parser/integer` | [unterminated-varint](protocol-version-11/v3/builtin/parser/integer/unterminated-varint/unterminated-varint.flat) | parse/decode error |
+| `builtin/parser/string` | [escape-above-unicode-limit](protocol-version-11/v3/builtin/parser/string/escape-above-unicode-limit/escape-above-unicode-limit.uplc) | parse/decode error |
+| `builtin/parser/string` | [escape-and-question-mark](protocol-version-11/v3/builtin/parser/string/escape-and-question-mark/escape-and-question-mark.uplc) | Success |
+| `builtin/parser/string` | [incomplete-utf8](protocol-version-11/v3/builtin/parser/string/incomplete-utf8/incomplete-utf8.flat) | parse/decode error |
+| `builtin/parser/string` | [overlong-utf8](protocol-version-11/v3/builtin/parser/string/overlong-utf8/overlong-utf8.flat) | parse/decode error |
 | `builtin/parser/string` | [split-utf8](protocol-version-11/v3/builtin/parser/string/split-utf8/split-utf8.uplc) | Success |
+| `builtin/parser/string` | [supplementary-characters](protocol-version-11/v3/builtin/parser/string/supplementary-characters/supplementary-characters.uplc) | Success |
+| `builtin/parser/string` | [surrogate-decimal](protocol-version-11/v3/builtin/parser/string/surrogate-decimal/surrogate-decimal.uplc) | Success |
+| `builtin/parser/string` | [surrogate-hex-octal](protocol-version-11/v3/builtin/parser/string/surrogate-hex-octal/surrogate-hex-octal.uplc) | Success |
+| `builtin/parser/string` | [surrogate-utf8](protocol-version-11/v3/builtin/parser/string/surrogate-utf8/surrogate-utf8.flat) | parse/decode error |
+| `builtin/parser/string` | [truncated-escape-d](protocol-version-11/v3/builtin/parser/string/truncated-escape-d/truncated-escape-d.uplc) | parse/decode error |
+| `builtin/parser/string` | [truncated-escape-de](protocol-version-11/v3/builtin/parser/string/truncated-escape-de/truncated-escape-de.uplc) | parse/decode error |
+| `builtin/parser/string` | [utf8-above-unicode-limit](protocol-version-11/v3/builtin/parser/string/utf8-above-unicode-limit/utf8-above-unicode-limit.flat) | parse/decode error |
 | `builtin/parser/value` | [value-type](protocol-version-11/v3/builtin/parser/value/value-type/value-type.uplc) | Success |
 | `builtin/semantics/bData` | [non-bytestring](protocol-version-11/v3/builtin/semantics/bData/non-bytestring/non-bytestring.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G1_compress` | [non-point](protocol-version-11/v3/builtin/semantics/bls12_381_G1_compress/non-point/non-point.uplc) | evaluation failure |
+| `builtin/semantics/bls12_381_G1_multiScalarMul` | [empty-bool-scalars](protocol-version-11/v3/builtin/semantics/bls12_381_G1_multiScalarMul/empty-bool-scalars/empty-bool-scalars.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G1_multiScalarMul` | [empty-non-point-list](protocol-version-11/v3/builtin/semantics/bls12_381_G1_multiScalarMul/empty-non-point-list/empty-non-point-list.uplc) | evaluation failure |
+| `builtin/semantics/bls12_381_G1_multiScalarMul` | [empty-wrong-group](protocol-version-11/v3/builtin/semantics/bls12_381_G1_multiScalarMul/empty-wrong-group/empty-wrong-group.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G1_multiScalarMul` | [unused-non-point](protocol-version-11/v3/builtin/semantics/bls12_381_G1_multiScalarMul/unused-non-point/unused-non-point.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G2_compress` | [non-point](protocol-version-11/v3/builtin/semantics/bls12_381_G2_compress/non-point/non-point.uplc) | evaluation failure |
+| `builtin/semantics/bls12_381_G2_multiScalarMul` | [empty-bool-scalars](protocol-version-11/v3/builtin/semantics/bls12_381_G2_multiScalarMul/empty-bool-scalars/empty-bool-scalars.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G2_multiScalarMul` | [empty-non-point-list](protocol-version-11/v3/builtin/semantics/bls12_381_G2_multiScalarMul/empty-non-point-list/empty-non-point-list.uplc) | evaluation failure |
+| `builtin/semantics/bls12_381_G2_multiScalarMul` | [empty-wrong-group](protocol-version-11/v3/builtin/semantics/bls12_381_G2_multiScalarMul/empty-wrong-group/empty-wrong-group.uplc) | evaluation failure |
 | `builtin/semantics/bls12_381_G2_multiScalarMul` | [unused-non-point](protocol-version-11/v3/builtin/semantics/bls12_381_G2_multiScalarMul/unused-non-point/unused-non-point.uplc) | evaluation failure |
 | `builtin/semantics/chooseUnit` | [integer-instead-of-unit](protocol-version-11/v3/builtin/semantics/chooseUnit/integer-instead-of-unit/integer-instead-of-unit.uplc) | evaluation failure |
 | `builtin/semantics/chooseUnit` | [non-unit](protocol-version-11/v3/builtin/semantics/chooseUnit/non-unit/non-unit.uplc) | evaluation failure |
@@ -279,6 +328,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `builtin/semantics/mapData` | [empty-data-list](protocol-version-11/v3/builtin/semantics/mapData/empty-data-list/empty-data-list.uplc) | evaluation failure |
 | `builtin/semantics/mapData` | [empty-data-pairs](protocol-version-11/v3/builtin/semantics/mapData/empty-data-pairs/empty-data-pairs.uplc) | Success |
 | `builtin/semantics/mapData` | [empty-mixed-pairs](protocol-version-11/v3/builtin/semantics/mapData/empty-mixed-pairs/empty-mixed-pairs.uplc) | evaluation failure |
+| `builtin/semantics/mapData` | [empty-non-data-key](protocol-version-11/v3/builtin/semantics/mapData/empty-non-data-key/empty-non-data-key.uplc) | evaluation failure |
 | `builtin/semantics/mkCons` | [list-of-arrays](protocol-version-11/v3/builtin/semantics/mkCons/list-of-arrays/list-of-arrays.uplc) | Success |
 | `builtin/semantics/mkCons` | [list-of-lists](protocol-version-11/v3/builtin/semantics/mkCons/list-of-lists/list-of-lists.uplc) | Success |
 | `builtin/semantics/mkCons` | [list-of-values](protocol-version-11/v3/builtin/semantics/mkCons/list-of-values/list-of-values.uplc) | Success |
@@ -336,26 +386,47 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `term/constr` | [fields-1025](protocol-version-11/v3/term/constr/fields-1025/fields-1025.uplc) | parse/decode error |
 | `term/constr` | [fields-193](protocol-version-11/v3/term/constr/fields-193/fields-193.uplc) | Success |
 | `term/constr` | [free-delayed-field](protocol-version-11/v3/term/constr/free-delayed-field/free-delayed-field.uplc) | evaluation failure |
+| `term/constr` | [missing-field-list-bit](protocol-version-11/v3/term/constr/missing-field-list-bit/missing-field-list-bit.flat) | parse/decode error |
 | `term/constr` | [tag-eleven-bytes](protocol-version-11/v3/term/constr/tag-eleven-bytes/tag-eleven-bytes.uplc) | parse/decode error |
 | `term/constr` | [wrapped-tag](protocol-version-11/v3/term/constr/wrapped-tag/wrapped-tag.uplc) | evaluation failure |
 | `term/delay` | [capture-in-delay](protocol-version-11/v3/term/delay/capture-in-delay/capture-in-delay.uplc) | Success |
+| `term/delay` | [free-body](protocol-version-11/v3/term/delay/free-body/free-body.uplc) | evaluation failure |
 | `term/force` | [force-constructor](protocol-version-11/v3/term/force/force-constructor/force-constructor.uplc) | evaluation failure |
 | `term/lam` | [capture-in-case](protocol-version-11/v3/term/lam/capture-in-case/capture-in-case.uplc) | Success |
+| `term/lam` | [free-body](protocol-version-11/v3/term/lam/free-body/free-body.uplc) | evaluation failure |
 | `term/lam` | [zero-index](protocol-version-11/v3/term/lam/zero-index/zero-index.flat) | evaluation failure |
 | `term/parser` | [builtin-keyword](protocol-version-11/v3/term/parser/builtin-keyword/builtin-keyword.uplc) | parse/decode error |
+| `term/parser` | [comment-at-eof](protocol-version-11/v3/term/parser/comment-at-eof/comment-at-eof.uplc) | Success |
+| `term/parser` | [comment-before-cr](protocol-version-11/v3/term/parser/comment-before-cr/comment-before-cr.uplc) | Success |
 | `term/parser` | [constant-keyword](protocol-version-11/v3/term/parser/constant-keyword/constant-keyword.uplc) | parse/decode error |
 | `term/parser` | [delay-keyword](protocol-version-11/v3/term/parser/delay-keyword/delay-keyword.uplc) | parse/decode error |
 | `term/parser` | [empty-input](protocol-version-11/v3/term/parser/empty-input/empty-input.uplc) | parse/decode error |
+| `term/parser` | [empty-suffix](protocol-version-11/v3/term/parser/empty-suffix/empty-suffix.uplc) | parse/decode error |
 | `term/parser` | [error-keyword](protocol-version-11/v3/term/parser/error-keyword/error-keyword.uplc) | parse/decode error |
 | `term/parser` | [excess-final-padding](protocol-version-11/v3/term/parser/excess-final-padding/excess-final-padding.flat) | parse/decode error |
 | `term/parser` | [force-keyword](protocol-version-11/v3/term/parser/force-keyword/force-keyword.uplc) | parse/decode error |
 | `term/parser` | [lambda-keyword](protocol-version-11/v3/term/parser/lambda-keyword/lambda-keyword.uplc) | parse/decode error |
 | `term/parser` | [lambda-without-body](protocol-version-11/v3/term/parser/lambda-without-body/lambda-without-body.uplc) | parse/decode error |
+| `term/parser` | [leading-digit](protocol-version-11/v3/term/parser/leading-digit/leading-digit.uplc) | parse/decode error |
 | `term/parser` | [leading-underscore](protocol-version-11/v3/term/parser/leading-underscore/leading-underscore.uplc) | parse/decode error |
+| `term/parser` | [misaligned-final-padding](protocol-version-11/v3/term/parser/misaligned-final-padding/misaligned-final-padding.flat) | parse/decode error |
 | `term/parser` | [missing-body](protocol-version-11/v3/term/parser/missing-body/missing-body.uplc) | parse/decode error |
 | `term/parser` | [missing-comment-end](protocol-version-11/v3/term/parser/missing-comment-end/missing-comment-end.uplc) | parse/decode error |
+| `term/parser` | [missing-final-padding-bit](protocol-version-11/v3/term/parser/missing-final-padding-bit/missing-final-padding-bit.flat) | parse/decode error |
+| `term/parser` | [missing-final-padding-byte](protocol-version-11/v3/term/parser/missing-final-padding-byte/missing-final-padding-byte.flat) | parse/decode error |
+| `term/parser` | [name-after-z](protocol-version-11/v3/term/parser/name-after-z/name-after-z.uplc) | parse/decode error |
+| `term/parser` | [non-numeric-suffix](protocol-version-11/v3/term/parser/non-numeric-suffix/non-numeric-suffix.uplc) | parse/decode error |
 | `term/parser` | [quoted-name](protocol-version-11/v3/term/parser/quoted-name/quoted-name.uplc) | parse/decode error |
 | `term/parser` | [reserved-term](protocol-version-11/v3/term/parser/reserved-term/reserved-term.uplc) | parse/decode error |
+| `term/parser` | [signed-constructor-tag](protocol-version-11/v3/term/parser/signed-constructor-tag/signed-constructor-tag.uplc) | parse/decode error |
+| `term/parser` | [signed-major-version](protocol-version-11/v3/term/parser/signed-major-version/signed-major-version.uplc) | parse/decode error |
+| `term/parser` | [signed-minor-version](protocol-version-11/v3/term/parser/signed-minor-version/signed-minor-version.uplc) | parse/decode error |
+| `term/parser` | [signed-patch-version](protocol-version-11/v3/term/parser/signed-patch-version/signed-patch-version.uplc) | parse/decode error |
+| `term/parser` | [trailing-flat-byte](protocol-version-11/v3/term/parser/trailing-flat-byte/trailing-flat-byte.flat) | parse/decode error |
+| `term/parser` | [trailing-uplc-term](protocol-version-11/v3/term/parser/trailing-uplc-term/trailing-uplc-term.uplc) | parse/decode error |
+| `term/parser` | [truncated-name](protocol-version-11/v3/term/parser/truncated-name/truncated-name.uplc) | parse/decode error |
+| `term/parser` | [truncated-name-suffix](protocol-version-11/v3/term/parser/truncated-name-suffix/truncated-name-suffix.uplc) | parse/decode error |
+| `term/parser` | [truncated-tag](protocol-version-11/v3/term/parser/truncated-tag/truncated-tag.uplc) | parse/decode error |
 | `term/parser` | [truncated-version](protocol-version-11/v3/term/parser/truncated-version/truncated-version.uplc) | parse/decode error |
 | `term/parser` | [unclosed-program](protocol-version-11/v3/term/parser/unclosed-program/unclosed-program.uplc) | parse/decode error |
 | `term/parser` | [unknown-builtin](protocol-version-11/v3/term/parser/unknown-builtin/unknown-builtin.uplc) | parse/decode error |
