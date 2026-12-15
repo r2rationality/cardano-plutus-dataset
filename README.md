@@ -1,7 +1,12 @@
 # Cardano Plutus dataset
 
 This dataset extends the [original UPLC conformance archive](https://pub-2239d82d9a074482b2eb2c886191cb4e.r2.dev/uplc-conformance.tar.zst)
-with 108 manual cases. All 1,064 original programs, their companion files and the six cost models are unchanged.
+with 109 manual cases. It includes all 1,064 original UPLC programs and the six cost models.
+
+The archive pairs [constr-07](protocol-version-11/v3/term/constr/constr-07/constr-07.uplc)
+with a different Flat program. The UPLC tag `-5` is invalid and has no unsigned Flat encoding.
+[wrapped-tag](protocol-version-11/v3/term/constr/wrapped-tag/wrapped-tag.flat) keeps the original
+Flat bytes with matching UPLC. Its valid tag `18446744073709551611` allows evaluation to reach `(error)`.
 
 ## CI expectations
 
@@ -142,6 +147,7 @@ The manual outcomes and budgets are derived expectations awaiting verification w
 | `term/constr` | [fields-1024](protocol-version-11/v3/term/constr/fields-1024/fields-1024.uplc) | Success |
 | `term/constr` | [fields-1025](protocol-version-11/v3/term/constr/fields-1025/fields-1025.uplc) | parse/decode error |
 | `term/constr` | [fields-193](protocol-version-11/v3/term/constr/fields-193/fields-193.uplc) | Success |
+| `term/constr` | [wrapped-tag](protocol-version-11/v3/term/constr/wrapped-tag/wrapped-tag.uplc) | evaluation failure |
 | `term/delay` | [capture-in-delay](protocol-version-11/v3/term/delay/capture-in-delay/capture-in-delay.uplc) | Success |
 | `term/lam` | [capture-in-case](protocol-version-11/v3/term/lam/capture-in-case/capture-in-case.uplc) | Success |
 | `term/parser` | [builtin-keyword](protocol-version-11/v3/term/parser/builtin-keyword/builtin-keyword.uplc) | parse/decode error |

@@ -12702,6 +12702,15 @@
       }
     },
     {
+      "id": "term_constr_wrapped_tag_v3",
+      "title": "wrapped tag",
+      "group": "term/constr",
+      "plutus_version": "V3",
+      "protocol_version": "11.0",
+      "evaluation": "evaluation failure",
+      "budget": null
+    },
+    {
       "id": "term_delay_capture_in_delay_v3",
       "title": "capture in delay",
       "group": "term/delay",
