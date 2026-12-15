@@ -3,6 +3,16 @@
 This dataset extends the [original UPLC conformance archive](https://pub-2239d82d9a074482b2eb2c886191cb4e.r2.dev/uplc-conformance.tar.zst)
 with 108 manual cases. All 1,064 original programs, their companion files and the six cost models are unchanged.
 
+## CI expectations
+
+[expectations.json](expectations.json) lists the cases CI runs. It combines the
+[PRAGMA expectations](https://github.com/pragma-org/node-diversity-conformance/blob/main/scenarios/uplc-conformance/expectations.json)
+for the original programs with the outcomes and budgets of the manual cases.
+Add an entry for each new case and Plutus version, including the protocol version.
+
+For seven V3 `dropList` cases under protocol 11, CI uses PRAGMA's `out of budget` result
+and a null budget. The archive's companion files retain their original values.
+
 ## Manually added cases
 
 Each link opens the input program. The same directory contains its `.uplc.expected` and `.budget` files.
