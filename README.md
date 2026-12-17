@@ -1,3 +1,12 @@
+# Status
+> ⚠️ **Warning**
+>
+> This dataset is a work in progress. It is incomplete and may contain errors.
+>
+> It has been shared publicly to accelerate the development of more comprehensive tests for alternative Cardano node implementations.
+>
+> If you encounter any problems, please open a GitHub issue.
+
 # Cardano Plutus dataset
 
 This dataset extends the [original UPLC conformance archive](https://pub-2239d82d9a074482b2eb2c886191cb4e.r2.dev/uplc-conformance.tar.zst)
